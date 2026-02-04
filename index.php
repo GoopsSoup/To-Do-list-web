@@ -1,46 +1,32 @@
 <?php
 session_start();
 
-//--SESSION LIMIT--//
-
-// $session_timeout = 60;
-
-// if (isset($_SESSION['LAST_ACTIVITY'])) {
-//     if (time() - $_SESSION['LAST_ACTIVITY'] > $session_timeout) {
-//         session_unset();
-//         session_destroy();
-//         session_start();
-//     }
-// }
-
-// $_SESSION['LAST_ACTIVITY'] = time();
-
-
-
-if (!isset($_SESSION['tasks'])) {
-    $_SESSION['tasks'] = [];
+if (!isset($_SESSION["todos"]) || !is_array($_SESSION['todos'])) {
+    $_SESSION['todos'] = [];
 }
+
+
+if (isset($_POST['add'])) {
+    $task = trim($_POST['task']);
+
+    if ($task !== '') {
+        $_SESSION['todos'][] = $task;
+    }
+}
+
+if (isset($_POST['edit'])) {
+    $_SESSION['edit_index'] = $_POST['index'];
+}
+
 
 if (isset($_POST['delete'])) {
-    $index = $_POST ['delete'];
-
-    unset($_SESSION['tasks'][$index]);
-    $_SESSION['tasks'] = array_values($_SESSION['tasks']);
-
-
-    header("Location: index.php");
-    exit;
+    $index = $_POST['index'];
+    unset($_SESSION['todos'][$index]);
 }
 
-if (isset($_POST['task']) && $_POST['task'] !== '') {
-    $_SESSION['tasks'][] = $_POST['task'];
-
-    
-
-    header("Location: index.php");
-    exit;
-}
+// var_dump($_SESSION['todos']);
 ?>
+
 
 
 <!DOCTYPE html>
@@ -51,23 +37,35 @@ if (isset($_POST['task']) && $_POST['task'] !== '') {
     <title>Document</title>
 </head>
 <body>
-    <h1>To-do List</h1>
+    <h1>TO-DO List</h1>
 
-    <form method="post">
-        <input type="text" name="task" placeholder="Place a task here">
-        <button type="submit">Add</button>
-    </form>
+        <form method="post">
+            <input type="text" name="task" placeholder="Add Your Taks here">
+            <button name="add" type="submit">Add</button>
+        </form>
 
     <ul>
-        <?php foreach ($_SESSION['tasks'] as $index => $task): ?>
-             <li>
-                <?= htmlspecialchars($task) ?>
+        <?php foreach ($_SESSION['todos'] as $index => $todo):?>
+            <li>
+                <?php if (isset($_SESSION['edit_index']) && $_SESSION['edit_index'] == $index):?>
+                    <input type="text" value="<?= htmlspecialchars($todo) ?>">
+                    
+                <?php else: ?>
+
+                    <?= htmlspecialchars($todo) ?>
+                    
+                    <form method="post" style="display:inline;">
+                        <input type="hidden" name="index" value="<?= $index ?>">    
+                        <button name="edit" type="submit">Edit</button>
+                    </form>
+                <?php endif ?>
 
                 <form method="post" style="display:inline;">
-                    <input type="hidden" name="delete" value="<?= $index ?>">
-                    <button type="submit">delete</button>
+                    <input type="hidden" name="index" value="<?= $index ?>">
+                    <button name="delete" type="submit">Delete</button>
                 </form>
-             </li>
+
+            </li>
         <?php endforeach; ?>
     </ul>
 </body>
