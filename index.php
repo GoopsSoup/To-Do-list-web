@@ -5,6 +5,17 @@ if (!isset($_SESSION["todos"]) || !is_array($_SESSION['todos'])) {
     $_SESSION['todos'] = [];
 }
 
+if (isset($_POST['save'])) {
+    $index = $_POST['index'];
+    $task = trim($_POST['task']);
+
+    if ($task !== '') {
+        $_SESSION['todos'][$index] = $task;
+    }
+    
+    unset($_SESSION['edit_index']);
+}
+
 
 if (isset($_POST['add'])) {
     $task = trim($_POST['task']);
@@ -16,6 +27,10 @@ if (isset($_POST['add'])) {
 
 if (isset($_POST['edit'])) {
     $_SESSION['edit_index'] = $_POST['index'];
+}
+
+if (isset($_POST['cancel'])) {
+    unset($_SESSION['edit_index']);
 }
 
 
@@ -48,7 +63,18 @@ if (isset($_POST['delete'])) {
         <?php foreach ($_SESSION['todos'] as $index => $todo):?>
             <li>
                 <?php if (isset($_SESSION['edit_index']) && $_SESSION['edit_index'] == $index):?>
-                    <input type="text" value="<?= htmlspecialchars($todo) ?>">
+
+                    <form method="post" style="display:inline;">
+                        <input type="text" name="task" value="<?= htmlspecialchars($todo) ?>">
+                        <input type="hidden" name="index" value="<?= $index ?>">    
+                        <button name="save" type="submit">Edit</button>
+                    </form>
+
+                    <form method="post" style="display:inline;">
+                        <input type="hidden" name="index" value="<?= $index ?>">    
+                        <button name="cancel" type="submit">cancel</button>
+                    </form>
+                    
                     
                 <?php else: ?>
 
@@ -67,6 +93,6 @@ if (isset($_POST['delete'])) {
 
             </li>
         <?php endforeach; ?>
-    </ul>
+    </ul>   
 </body>
 </html>
