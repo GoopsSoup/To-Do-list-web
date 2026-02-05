@@ -37,6 +37,7 @@ if (isset($_POST['cancel'])) {
 if (isset($_POST['delete'])) {
     $index = $_POST['index'];
     unset($_SESSION['todos'][$index]);
+    $_SESSION['todos'] = array_values($_SESSION['todos']);
 }
 
 // var_dump($_SESSION['todos']);
@@ -67,7 +68,7 @@ if (isset($_POST['delete'])) {
                     <form method="post" style="display:inline;">
                         <input type="text" name="task" value="<?= htmlspecialchars($todo) ?>">
                         <input type="hidden" name="index" value="<?= $index ?>">    
-                        <button name="save" type="submit">Edit</button>
+                        <button name="save" type="submit">Save</button>
                     </form>
 
                     <form method="post" style="display:inline;">
